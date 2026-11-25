@@ -1,0 +1,4 @@
+target/
+config/db-config.txt
+data/*.csv
+data/*.txt

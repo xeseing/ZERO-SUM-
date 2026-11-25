@@ -1,0 +1,4 @@
+# Copy this file to db-config.txt and fill in your password. db-config.txt is git-ignored.
+url=jdbc:mysql://localhost:3306/zerosum_ce3
+user=root
+password=CHANGE_ME
