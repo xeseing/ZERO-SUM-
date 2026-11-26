@@ -1,11 +1,11 @@
-package com.zerosum.exception;    //which package the class lives 
+package com.zerosum.exception; 
 
-public class InvalidMoveException extends Exception { //extends Exception = a CHECKED 
+public class InvalidMoveException extends Exception { //new class that inherits from Exception (checked exception) 
 
     public InvalidMoveException(String message) {   //constructor take the error text cuh 
     
-        super(message);  //will pass text -> Exception
-    // as to make the getMessage() works 
+        super(message);  // text to Exception constructor. 
+    // e.getMessage() will return this text.          
     }
 
 }

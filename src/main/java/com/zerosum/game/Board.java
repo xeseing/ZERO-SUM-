@@ -1,46 +1,52 @@
 package com.zerosum.game;
 
-import com.zerosum.exception.InvalidMoveException;
+import com.zerosum.exception.InvalidMoveException; // Lets this file use our custom exception.
 
 import java.util.ArrayList;
 import java.util.List;
 
-// The Connect Four grid, the only way to change it (drop) and the rules that read it (valid moves, win, full).
-// Prototype simplification: the full project keeps the rules in a separate GameRules class; here they live in Board.
-// Coordinates: public column numbers are 1-based (what the user types); cells is 0-based with row 0 = TOP row.
+
+
+
 public class Board {
 
     public static final int DEFAULT_ROWS = 4;
     public static final int DEFAULT_COLS = 5;
     public static final int DEFAULT_WIN_LENGTH = 4;
 
-    // Right, down, down-right, down-left. The other four directions are the same lines read backwards.
+    // Right, down, down-right, down-left. 
     private static final int[][] DIRECTIONS = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
 
-    private final int rows;
+    private final int rows; // size of the board 
     private final int cols;
-    private final int winLength;
-    private final Disc[][] cells;
+    private final int winLength; // line length to win 
+    private final Disc[][] cells; // The grid ie A 2D array of Disc 
 
-    public Board(int rows, int cols, int winLength) {
-        // A win length longer than both sides could never be reached, so every game would be a draw.
+    public Board(int rows, int cols, int winLength) {  // Constructor(Makes a board of any size)
+
+
+        
         if (rows <= 0 || cols <= 0 || winLength <= 0 || winLength > Math.max(rows, cols)) {
-            throw new IllegalArgumentException(
+            throw new IllegalArgumentException( // A size of 0 or less is wrong  
                     "Invalid board size: rows=" + rows + ", cols=" + cols + ", winLength=" + winLength);
+                    // A win length longer than both sides is impossible
         }
-        this.rows = rows;
+        this.rows = rows;   // copies parameter into the field (this = field , rows = parameter)
         this.cols = cols;
         this.winLength = winLength;
-        this.cells = new Disc[rows][cols];
-        for (int r = 0; r < rows; r++) {
+        this.cells = new Disc[rows][cols]; //Makes the 2D array. At first every slot is null.
+        for (int r = 0; r < rows; r++) {   // 2D array(grid that holds the board's cells.)
             for (int c = 0; c < cols; c++) {
                 cells[r][c] = Disc.EMPTY;
             }
         }
     }
+     
 
-    // Drops a disc into a 1-based column. Checked exception, so every caller must decide what a bad move means.
-    public void drop(int column, Disc disc) throws InvalidMoveException {
+
+    // put a disc in a column:
+    
+    public void drop(int column, Disc disc) throws InvalidMoveException { // throws:(handle this checked exception.)
         if (disc == Disc.EMPTY) {
             throw new IllegalArgumentException("Cannot drop an EMPTY disc");
         }
@@ -50,93 +56,107 @@ public class Board {
         if (!isValid(column)) {
             throw new InvalidMoveException("Column " + column + " is full");
         }
-        int col = column - 1;
-        // Gravity: start at the bottom and climb to the first empty cell. isValid guaranteed the top one is empty.
-        int row = rows - 1;
-        while (cells[row][col] != Disc.EMPTY) {
+        int col = column - 1; //Changes 1-based to 0-based.
+        
+        int row = rows - 1; // Starts at the bottom row.
+
+
+        //GRAVITY// 
+        while (cells[row][col] != Disc.EMPTY) { // Moves up until it finds an empty cell.
             row--;
         }
-        cells[row][col] = disc;
+        cells[row][col] = disc; // Puts the disc in that cell.
     }
 
-    // A column is playable when it exists and its top cell is still empty.
-    public boolean isValid(int column) {
+    // Reading the board
+
+    public boolean isValid(int column) { // True if column exists and top cell is empty.
+                                            // top empty , yes space below 
         return column >= 1 && column <= cols && cells[0][column - 1] == Disc.EMPTY;
     }
 
-    public List<Integer> validColumns() {
+    public List<Integer> validColumns() { // Makes a new ArrayList<>()
         List<Integer> valid = new ArrayList<>();
-        for (int column = 1; column <= cols; column++) {
+        for (int column = 1; column <= cols; column++) { // add every valid column number 
             if (isValid(column)) {
                 valid.add(column);
             }
         }
-        return valid;
+        return valid; // Returns List<Integer>
+        
+        // ->  A BOT USES THIS TO PICK A MOVE 
     }
 
-    // Looks for winLength discs in a line starting at any cell, in each of the four directions.
+    
     public boolean hasWon(Disc disc) {
         if (disc == Disc.EMPTY) {
-            return false;
+            return false; // A line of empty cells is not a win.
         }
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                for (int[] direction : DIRECTIONS) {
-                    if (lineFrom(r, c, direction[0], direction[1], disc)) {
-                        return true;
+                for (int[] direction : DIRECTIONS) { // 3 loops : for each cell try each of 4 directions 
+                    
+                    if (lineFrom(r, c, direction[0], direction[1], disc)) { // if any line of length = 4 found  
+                        
+                        return true;// return true (A big W )
                     }
                 }
             }
         }
-        return false;
+        return false; // no line found 
     }
 
-    private boolean lineFrom(int row, int col, int rowStep, int colStep, Disc disc) {
-        for (int i = 0; i < winLength; i++) {
-            int r = row + i * rowStep;
-            int c = col + i * colStep;
+    private boolean lineFrom(int row, int col, int rowStep, int colStep, Disc disc) { // only Board uses it(check1 line)
+        for (int i = 0; i < winLength; i++) {   
+            int r = row + i * rowStep; // Walks step by step in one direction.
+            int c = col + i * colStep; // Walks step by step in one direction.
+            
             if (r < 0 || r >= rows || c < 0 || c >= cols || cells[r][c] != disc) {
-                return false;
+                return false; // Stops if we leave the grid or find a different disc 
             }
         }
-        return true;
+        return true; // All winLength cells matched. That is a win.
     }
 
     public boolean isFull() {
-        return validColumns().isEmpty();
+        return validColumns().isEmpty(); // No valid column left = board full = draw.
     }
 
-    public int getCols() {
+    public int getCols() { // Getter for the number of columns.
         return cols;
     }
 
-    // Position key from the mover's point of view: M = mover, O = opponent, . = empty.
-    // X-to-move and O-to-move in colour-swapped positions give the same key, so one notebook serves both sides.
-    // Rows are joined with '|' so boards of different shapes never share a key.
-    public String keyFor(Disc mover) {
-        if (mover == Disc.EMPTY) {
-            throw new IllegalArgumentException("Mover must be X or O");
+    
+    
+    
+    public String keyFor(Disc mover) { // Makes a text key for the position
+        if (mover == Disc.EMPTY) {    // A learning bot uses it to remember positions.
+
+            throw new IllegalArgumentException("Mover must be X or O"); // handling error 
         }
-        StringBuilder key = new StringBuilder();
-        for (int r = 0; r < rows; r++) {
+        StringBuilder key = new StringBuilder(); // A changeable string
+        for (int r = 0; r < rows; r++) { 
             if (r > 0) {
-                key.append('|');
+                key.append('|'); // one character per cell , | seperates all rows 
             }
             for (int c = 0; c < cols; c++) {
                 key.append(keyChar(cells[r][c], mover));
             }
         }
-        return key.toString();
+        return key.toString(); // Changes the builder into a normal String.
     }
 
-    private char keyChar(Disc cell, Disc mover) {
-        if (cell == Disc.EMPTY) {
+    private char keyChar(Disc cell, Disc mover) { // Empty = ., mover's disc = M, the other disc = O. 
+        if (cell == Disc.EMPTY) { // X-to-move and O-to-move positions
             return '.';
         }
         return cell == mover ? 'M' : 'O';
     }
 
     // Plain ASCII: column numbers on top so the user knows what to type, then one line per row.
+    
+    
+    //Builds the board as text, column numbers on top one line per row using getSymbol(). '\n' is a new line.
     public String render() {
         StringBuilder out = new StringBuilder();
         for (int column = 1; column <= cols; column++) {
