@@ -10,8 +10,8 @@ import java.util.function.Consumer; // functional interface  takes one value and
 public class GameSession {
 
     private final Board board; // The board and the two players. final = set once.
-    private final Player first;
-    private final Player second;
+    private final Player first; // player with X 
+    private final Player second; // player with O
     
 
     private Consumer<Board> onMove = ignored -> { }; // A lambda that does nothing
