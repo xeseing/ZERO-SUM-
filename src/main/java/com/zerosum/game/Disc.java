@@ -10,11 +10,16 @@ public enum Disc {  // enum :-> class with fixed set of objects
     private final char symbol;   //disc remembers its character
 
     Disc(char symbol) {     //enum constructor (private automatically ) , outside code cannot make a new Disc
-        this.symbol = symbol;  // this -> the field, 'symbol' = the parameter  (Copies the parameter into the field)
+        this.symbol = symbol;  // this -> the field, 'symbol' = the parameter  (Copies the paramater into field.)
     }
 
-    public char getSymbol() { //GETTER : returns value of a private variable.
-        return symbol; // (Board.render() uses it to print the grid.)
+
+
+
+    public char getSymbol() { //GETTER : returns value of a private variable. (the character of this disc)
+        return symbol; // (Board.render() uses it to print the grid.
+
+  
     }
 
     
