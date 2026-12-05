@@ -17,9 +17,9 @@ public enum Disc {  // enum :-> class with fixed set of objects
 
 
     public char getSymbol() { //GETTER : returns value of a private variable. (the character of this disc)
-        return symbol; // (Board.render() uses it to print the grid.
+        return symbol; // (Board.render() uses it to print the grid.)
 
-  
+
     }
 
     

@@ -25,7 +25,7 @@ public class GameSession {
     }
     // to print to moves
     public void setOnMove(Consumer<Board> onMove) { // The menu can pass b -> System.out.println(b.render()).
-        this.onMove = onMove; // Then each move prints the board except Practice games 
+        this.onMove = onMove; // stores the action given by menu.
     }
 
     // Plays jab tak someone wins or  board is full.
@@ -44,6 +44,7 @@ public class GameSession {
                 return turn;
             }
             if (board.isFull()) { // No space and no winner = draw.
+                
                 return Disc.EMPTY;
             }
             turn = turn.opponent(); // Change turn: X → O → X.
