@@ -27,13 +27,18 @@ public class DBConnection {
 
     // Opens one connection, reads the server and driver names from its metadata, and closes it again.
     public String describe() throws SQLException {
-        Map<String, String> settings = readAndCheck();
-        try (Connection c = DriverManager.getConnection(
-                settings.get("url"), settings.get("user"), settings.get("password"))) {
+        try (Connection c = open()) {
             DatabaseMetaData meta = c.getMetaData();
             return "Connected: " + meta.getDatabaseProductName() + " " + meta.getDatabaseProductVersion()
                     + ", driver " + meta.getDriverName();
         }
+    }
+
+    // A new connection from the settings in the config file. The caller closes it.
+    Connection open() throws SQLException {
+        Map<String, String> settings = readAndCheck();
+        return DriverManager.getConnection(
+                settings.get("url"), settings.get("user"), settings.get("password"));
     }
 
     // Read on every check, so the user can fix the file and retry without restarting.

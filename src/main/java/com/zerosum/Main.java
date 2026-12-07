@@ -2,6 +2,7 @@ package com.zerosum;
 
 import com.zerosum.app.ConsoleIO;
 import com.zerosum.db.DBConnection;
+import com.zerosum.db.GameDao;
 import com.zerosum.game.Board;
 import com.zerosum.game.Disc;
 import com.zerosum.game.GameSession;
@@ -31,6 +32,7 @@ public class Main {
     private final ConsoleIO io;
     private final GameFileStore store;
     private final DBConnection db;
+    private final GameDao dao;
     private final QTable table;
     private final Trainer trainer;
     private final ReportService reports;
@@ -40,6 +42,7 @@ public class Main {
         this.io = io;
         this.store = store;
         this.db = db;
+        this.dao = new GameDao(db);
         this.table = table;
         this.trainer = trainer;
         this.reports = reports;
@@ -179,6 +182,13 @@ public class Main {
             io.println("Saved to " + store.getPath());
         } catch (IOException e) {
             io.println("Could not save: " + e.getMessage());
+        }
+        // Separate try: the file copy is kept even if MySQL is down.
+        try {
+            dao.save(game);
+            io.println("Saved to MySQL");
+        } catch (SQLException e) {
+            io.println("Could not save to MySQL: " + e.getMessage());
         }
     }
 
