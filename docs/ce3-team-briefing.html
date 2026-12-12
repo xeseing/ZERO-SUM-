@@ -1,0 +1,632 @@
+<title>ZERO-SUM CE-III Briefing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: one 16:9 stage (1280x720 design units, scaled to fit) that plays 11 scenes like a film; controls sit under it. */
+/* Single dark look on purpose: this is a screening room, not a document. */
+:root {
+  --bg: #070b16; --stage: #0c1226; --panel: #141c38; --line: #2a3663;
+  --ink: #eef2ff; --muted: #97a3c9;
+  --amber: #ffc247; --cyan: #4cc9f0; --win: #7dffb5; --bad: #ff6b81;
+  --f-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --f-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); margin: 0; }
+.page { max-width: 1180px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: var(--stage); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.frame:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
+.stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; overflow: hidden;
+  background: radial-gradient(900px 520px at 78% 8%, #1a2a66 0%, transparent 62%), radial-gradient(700px 480px at 6% 100%, #10244a 0%, transparent 60%), var(--stage); }
+.stage.paused * { animation-play-state: paused !important; }
+
+/* ---------- scenes ---------- */
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
+.scene.on { opacity: 1; visibility: visible; transition: opacity .7s ease; }
+.kicker { position: absolute; left: 64px; top: 46px; font: 600 15px var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--cyan); }
+h2 { position: absolute; left: 64px; top: 72px; margin: 0; font: 800 42px/1.12 var(--f-display); letter-spacing: -.01em; max-width: 1000px; }
+h2 em { font-style: normal; color: var(--amber); }
+.scene.on .in { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+.scene.on .pop { animation: pop .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--d, 0s); }
+.scene.on .fade { animation: fade .9s ease both; animation-delay: var(--d, 0s); }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.abs { position: absolute; }
+.card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; }
+.mono { font-family: var(--f-mono); }
+.big { font: 800 26px var(--f-body); }
+.note { color: var(--muted); font-size: 20px; line-height: 1.45; }
+
+/* boards */
+.board .plate { fill: #18224a; stroke: var(--line); stroke-width: 2; }
+.board .hole { fill: #070b16; }
+.board .disc { opacity: 0; }
+.board .pA { fill: var(--amber); } .board .pB { fill: var(--cyan); }
+.scene.on .board .disc { animation: drop .55s cubic-bezier(.3,1.35,.6,1) both; animation-delay: var(--d); }
+@keyframes drop { from { opacity: 1; transform: translateY(-420px); } to { opacity: 1; transform: none; } }
+.board .winline { stroke: var(--win); stroke-width: 9; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 10px var(--win)); }
+.scene.on .board .winline { animation: draw 1s ease forwards; animation-delay: var(--d); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* scene 1 */
+#s1 .logo { left: 0; right: 0; top: 232px; text-align: center; font: 800 132px/1 var(--f-display); letter-spacing: -.03em; }
+#s1 .logo span { display: inline-block; }
+#s1 .logo .o { color: var(--amber); } #s1 .logo .dash { color: var(--cyan); }
+#s1 .tag { left: 0; right: 0; top: 400px; text-align: center; font: 600 30px var(--f-body); color: var(--ink); }
+#s1 .sub { left: 0; right: 0; top: 452px; text-align: center; font: 400 19px var(--f-mono); color: var(--muted); letter-spacing: .08em; }
+#s1 .rain { left: 0; top: 0; }
+.scene.on .raindisc { animation: fall 2.6s cubic-bezier(.4,0,.8,.6) both; animation-delay: var(--d); }
+@keyframes fall { from { transform: translateY(-140px); opacity: .0; } 15% { opacity: .5; } to { transform: translateY(820px); opacity: .08; } }
+
+/* scene 2 */
+#s2 .opt { width: 330px; height: 300px; top: 220px; padding: 26px; }
+#s2 .opt h3 { margin: 0 0 10px; font: 800 25px var(--f-body); }
+#s2 .opt p { margin: 0; color: var(--muted); font-size: 19px; line-height: 1.45; }
+#s2 .opt .ico { font: 700 44px var(--f-mono); margin-bottom: 14px; }
+#s2 .no { position: absolute; inset: 0; border-radius: 14px; border: 3px solid var(--bad); opacity: 0; }
+#s2 .no::after { content: ""; position: absolute; left: 12%; right: 12%; top: 50%; height: 4px; background: var(--bad); transform: rotate(-38deg); }
+.scene.on .no { animation: fade .5s ease forwards; animation-delay: var(--d); }
+#s2 .ours { border-color: var(--win); box-shadow: 0 0 40px rgba(125,255,181,.18); }
+#s2 .wdl span { display: inline-block; padding: 6px 12px; border-radius: 8px; font: 700 18px var(--f-mono); margin: 12px 6px 0 0; }
+
+/* scene 4 */
+#s4 .key { left: 444px; top: 262px; width: 250px; padding: 18px 20px; font: 700 23px/1.5 var(--f-mono); letter-spacing: .18em; }
+#s4 .key small { display: block; font: 600 13px var(--f-mono); letter-spacing: .1em; color: var(--muted); margin-bottom: 6px; }
+#s4 .arrow, #s5 .arrow { font: 800 40px var(--f-body); color: var(--muted); }
+.bar { transform-box: fill-box; }
+.scene.on .bar.up { transform-origin: 50% 100%; animation: grow 1s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+.scene.on .bar.down { transform-origin: 50% 0%; animation: grow 1s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+svg text { font-family: var(--f-mono); fill: var(--muted); }
+svg text.v { fill: var(--ink); font-weight: 700; }
+#s4 .best { stroke: var(--win); stroke-width: 3; fill: none; opacity: 0; }
+.scene.on #bestbox { animation: fade .6s ease forwards, pulse 1.6s ease-in-out 1 both; animation-delay: var(--d); }
+@keyframes pulse { 50% { filter: drop-shadow(0 0 14px var(--win)); } }
+
+/* scene 5 */
+#s5 .mv { top: 230px; width: 190px; height: 150px; padding: 16px; text-align: center; }
+#s5 .mv b { display: block; font: 600 14px var(--f-mono); letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+#s5 .mv i { display: block; font: 800 44px var(--f-display); font-style: normal; color: var(--win); margin-top: 20px; opacity: 0; }
+#s5.on .mv i { animation: pop .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--d); }
+#s5 .trophy { left: 1020px; top: 222px; width: 196px; height: 166px; border-radius: 14px; background: var(--win); color: #06281a; text-align: center; padding-top: 30px; font: 800 28px var(--f-display); }
+#s5 .trophy small { display: block; font: 700 46px var(--f-display); }
+#s5 .formula { left: 64px; top: 452px; padding: 20px 28px; font: 700 27px var(--f-mono); }
+#s5 .formula span { color: var(--amber); }
+
+/* scene 6 */
+#s6 .lane { left: 64px; width: 640px; height: 2px; background: var(--line); }
+#s6 .lane b { position: absolute; left: -2px; top: -22px; font: 600 13px var(--f-mono); color: var(--muted); letter-spacing: .08em; }
+#s6 .lane i { position: absolute; left: 0; top: -7px; width: 16px; height: 16px; border-radius: 50%; opacity: 0; }
+#s6.on .lane i { animation: run 2.4s linear infinite; animation-delay: var(--d); }
+@keyframes run { 0% { transform: translateX(90px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(640px); opacity: 0; } }
+#s6 .qt { left: 742px; top: 212px; width: 230px; height: 292px; text-align: center; padding-top: 62px; border-color: var(--amber); box-shadow: 0 0 46px rgba(255,194,71,.16); }
+#s6 .qt .lock { font-size: 58px; line-height: 1; }
+#s6 .qt h3 { margin: 16px 0 4px; font: 800 28px var(--f-body); }
+#s6 .qt code { font: 700 16px var(--f-mono); color: var(--amber); }
+#s6 .cnt { left: 1000px; width: 226px; padding: 16px 18px; }
+#s6 .cnt b { display: block; font: 600 13px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+#s6 .cnt span { display: block; font: 800 34px var(--f-display); font-variant-numeric: tabular-nums; margin-top: 8px; }
+#s6 .cnt small { color: var(--muted); font: 600 14px var(--f-mono); }
+
+/* scene 7 */
+#s7 .curve { fill: none; stroke: var(--amber); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 12px rgba(255,194,71,.5)); }
+#s7.on .curve { animation: draw 8s cubic-bezier(.3,.1,.3,1) forwards; animation-delay: 3s; }
+#s7 .dot { fill: var(--stage); stroke: var(--amber); stroke-width: 5; opacity: 0; }
+#s7.on .dot, #s7.on .lbl { animation: fade .5s ease forwards; animation-delay: var(--d); }
+#s7 .lbl { opacity: 0; }
+#s7 .grid { stroke: var(--line); stroke-width: 1; }
+#s7 .now { left: 880px; top: 392px; text-align: right; width: 300px; }
+#s7 .now span { font: 800 92px/1 var(--f-display); color: var(--amber); font-variant-numeric: tabular-nums; }
+#s7 .now small { display: block; color: var(--muted); font: 600 17px var(--f-mono); margin-top: 6px; }
+
+/* scene 8 */
+#s8 .tb { width: 200px; padding: 12px 16px; }
+#s8 .tb b { font: 700 19px var(--f-mono); color: var(--cyan); }
+#s8 .tb small { display: block; color: var(--muted); font: 400 14px var(--f-mono); margin-top: 4px; }
+#s8 .fk { stroke: var(--line); stroke-width: 2.5; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+#s8.on .fk { animation: draw .8s ease forwards; animation-delay: var(--d); }
+#s8 .tx { left: 760px; top: 196px; width: 456px; padding: 20px 24px; }
+#s8 .tx h3 { margin: 0 0 12px; font: 800 22px var(--f-body); }
+#s8 .tx div { font: 700 18px var(--f-mono); padding: 7px 0; border-top: 1px solid var(--line); }
+#s8 .ok { color: var(--win); } #s8 .rb { color: var(--bad); }
+.chip { display: inline-block; padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); font: 600 17px var(--f-body); }
+
+/* scene 9 */
+#s9 .op { top: 232px; width: 190px; height: 92px; text-align: center; padding-top: 16px; }
+#s9 .op b { display: block; font: 700 25px var(--f-mono); color: var(--amber); }
+#s9 .op small { color: var(--muted); font: 600 14px var(--f-body); }
+#s9.on .op { animation: rise .7s cubic-bezier(.2,.8,.2,1) both, glow 1.2s ease both; animation-delay: var(--d), calc(var(--d) + .5s); }
+@keyframes glow { 40% { border-color: var(--amber); box-shadow: 0 0 34px rgba(255,194,71,.35); } }
+#s9 table { border-collapse: collapse; font: 600 18px var(--f-mono); }
+#s9 th { color: var(--muted); font-weight: 600; text-align: left; padding: 7px 22px 7px 0; border-bottom: 1.5px solid var(--line); }
+#s9 td { padding: 7px 22px 7px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+#s9 .csv { left: 980px; top: 396px; width: 236px; padding: 18px; text-align: center; }
+#s9 .csv b { display: block; font: 800 38px var(--f-display); color: var(--win); }
+
+/* scene 10 */
+#s10 .layer { left: 64px; width: 700px; height: 66px; padding: 10px 20px; }
+#s10 .layer b { font: 800 21px var(--f-body); } #s10 .layer small { display: block; color: var(--muted); font: 400 15px var(--f-mono); margin-top: 3px; }
+#s10 .unit { left: 820px; width: 396px; padding: 12px 18px; font: 600 19px var(--f-body); }
+#s10 .unit code { float: right; font: 400 14px var(--f-mono); color: var(--muted); margin-top: 3px; }
+#s10 .hi { border-color: var(--cyan); }
+
+/* concept scenes */
+.row { left: 64px; width: 1152px; height: 58px; display: grid; grid-template-columns: 330px 370px 1fr; align-items: center; gap: 18px; padding: 0 20px; }
+.row b { font: 700 19px var(--f-mono); color: var(--amber); }
+.row code { font: 700 18px var(--f-mono); color: var(--cyan); }
+.row span { font: 600 17px var(--f-body); color: var(--muted); }
+.r1 { top: 184px; --d: 1.6s; } .r2 { top: 250px; --d: 4.2s; } .r3 { top: 316px; --d: 6.8s; } .r4 { top: 382px; --d: 9.4s; } .r5 { top: 448px; --d: 12s; } .r6 { top: 514px; --d: 14.6s; }
+.colhead { left: 84px; top: 156px; width: 1112px; display: grid; grid-template-columns: 330px 370px 1fr; gap: 18px; font: 600 13px var(--f-mono); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+
+/* scene 11 */
+#s11 .stat { top: 190px; width: 262px; text-align: center; padding: 26px 10px; }
+#s11 .stat b { display: block; font: 800 60px/1 var(--f-display); color: var(--amber); }
+#s11 .stat small { display: block; margin-top: 12px; color: var(--muted); font: 600 17px var(--f-body); }
+#s11 .end { left: 0; right: 0; top: 408px; text-align: center; font: 800 64px var(--f-display); }
+#s11 .end .o { color: var(--amber); } #s11 .end .dash { color: var(--cyan); }
+#s11 .line { left: 0; right: 0; top: 500px; text-align: center; font: 600 23px var(--f-body); color: var(--muted); }
+
+/* captions + overlay */
+.cap { position: absolute; left: 90px; right: 90px; bottom: 26px; text-align: center; font: 600 23px/1.35 var(--f-body); color: var(--ink); min-height: 62px; display: flex; align-items: center; justify-content: center; text-shadow: 0 2px 12px #000; }
+.cap span { background: rgba(7,11,22,.72); padding: 8px 18px; border-radius: 10px; }
+.cap span:empty { display: none; }
+.cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 96px; gap: 14px; background: linear-gradient(to top, rgba(7,11,22,.9), transparent 55%); z-index: 5; }
+.cover button { font: 800 22px var(--f-body); padding: 16px 38px; border-radius: 999px; border: 0; background: var(--amber); color: #201400; cursor: pointer; }
+.cover small { color: var(--muted); font: 600 15px var(--f-body); }
+
+/* controls */
+.bar-ui { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.bar-ui button { font: 600 15px var(--f-body); color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 9px; padding: 9px 14px; cursor: pointer; }
+.bar-ui button:hover { border-color: var(--cyan); }
+.bar-ui button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.segs { flex: 1 1 260px; display: flex; gap: 4px; min-width: 0; }
+.segs button { flex: 1; height: 12px; padding: 0; border-radius: 6px; border: 0; background: var(--line); position: relative; overflow: hidden; min-width: 0; }
+.segs button i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--amber); }
+.meta { margin-top: 12px; color: var(--muted); font-size: 14.5px; line-height: 1.5; max-width: 80ch; }
+.meta b { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .scene.on .raindisc { animation: none; opacity: 0; } }
+</style>
+
+<div class="page">
+  <div class="frame" id="frame">
+    <div class="stage" id="stage">
+
+      <style>
+        .rub { top: 206px; width: 216px; height: 196px; padding: 18px; }
+        .rub b { display: block; font: 800 62px/1 var(--f-display); color: var(--amber); }
+        .rub small { display: block; font: 600 13px var(--f-mono); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin: 2px 0 12px; }
+        .rub span { font: 700 19px/1.3 var(--f-body); }
+        .mem { top: 196px; width: 274px; height: 316px; padding: 20px; }
+        .mem small { font: 600 13px var(--f-mono); letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; }
+        .mem h3 { margin: 6px 0 14px; font: 800 23px/1.2 var(--f-body); }
+        .mem code { display: block; font: 600 16px/1.75 var(--f-mono); color: var(--amber); }
+        .task { left: 64px; top: 530px; font: 600 19px var(--f-body); color: var(--ink); }
+        .task b { color: var(--win); }
+        #t1 .sub2 { left: 0; right: 0; top: 452px; text-align: center; font: 400 19px var(--f-mono); color: var(--muted); letter-spacing: .08em; }
+        #s6 .res { left: 1000px; width: 226px; padding: 16px 18px; }
+        #s6 .res b { display: block; font: 600 13px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+        #s6 .res span { display: block; font: 800 30px var(--f-display); margin-top: 8px; color: var(--win); }
+        #s6 .res small { color: var(--muted); font: 600 14px var(--f-mono); }
+      </style>
+
+      <!-- 1 TITLE -->
+      <section class="scene on" id="s1">
+        <svg class="abs rain" width="1280" height="720" id="rain" aria-hidden="true"></svg>
+        <div class="abs logo"><span class="in" style="--d:.2s">ZER</span><span class="in o" style="--d:.5s">O</span><span class="in dash" style="--d:.8s">-</span><span class="in" style="--d:1.1s">SUM</span></div>
+        <div class="abs tag in" style="--d:1.9s">CE-III prototype: what we show, and who owns what</div>
+        <div class="abs sub in" style="--d:2.7s">TEAM BRIEFING &nbsp;·&nbsp; 16 CLASSES &nbsp;·&nbsp; 4 MEMBERS &nbsp;·&nbsp; 25 MARKS</div>
+      </section>
+
+      <!-- 2 RUBRIC -->
+      <section class="scene" id="t2">
+        <div class="kicker">01 · The evaluation</div>
+        <h2 class="in">Five things are marked, <em>25 marks</em> in total</h2>
+        <div class="abs card rub in" style="left:64px;--d:1.6s"><b>3</b><small>marks</small><span>Problem statement</span></div>
+        <div class="abs card rub in" style="left:296px;--d:3.4s"><b>2</b><small>marks</small><span>Objectives and scope</span></div>
+        <div class="abs card rub in" style="left:528px;border-color:var(--amber);--d:5.2s"><b>9</b><small>marks</small><span>Design and working prototype</span></div>
+        <div class="abs card rub in" style="left:760px;--d:7.4s"><b>6</b><small>marks</small><span>All course concepts in one program</span></div>
+        <div class="abs card rub in" style="left:992px;width:224px;--d:9.4s"><b>5</b><small>marks</small><span>Code quality, GitHub history, documents</span></div>
+        <div class="abs in" style="left:64px;top:440px;--d:12.5s"><span class="chip" style="border-color:var(--bad)">Absent = zero marks</span> &nbsp;<span class="chip" style="border-color:var(--bad)">GitHub is mandatory</span> &nbsp;<span class="chip" style="border-color:var(--bad)">AI work without your own contribution = zero</span></div>
+        <div class="abs in note" style="left:64px;top:514px;--d:15.5s">Every member must explain the project and <b style="color:var(--ink)">their own code</b>.</div>
+      </section>
+
+      <!-- 3 GAME -->
+      <section class="scene" id="s3">
+        <div class="kicker">02 · The prototype</div>
+        <h2 class="in">A small version that <em>really runs</em></h2>
+        <svg class="abs board" id="b3" style="left:64px;top:176px" aria-hidden="true"></svg>
+        <div class="abs in" style="left:700px;top:206px;--d:1.2s"><div class="big">16 classes in the folder ce3-prototype</div><p class="note" style="margin:8px 0 0;max-width:500px">Connect Four in the terminal, on a 5 by 4 board.</p></div>
+        <div class="abs in" style="left:700px;top:338px;--d:7s"><div class="big" style="color:var(--amber)">The menu</div><p class="note mono" style="margin:8px 0 0;font-size:18px;line-height:1.7">1 Play vs RandomBot<br>2 Play vs LearningBot<br>3 Two players<br>4 Train LearningBot<br>5 Reports</p></div>
+      </section>
+
+      <!-- 4 NOTEBOOK -->
+      <section class="scene" id="s4">
+        <div class="kicker">03 · How the bot learns</div>
+        <h2 class="in">A notebook of <em>scores</em>, changed after each game</h2>
+        <svg class="abs board" id="b4" style="left:64px;top:216px" aria-hidden="true"></svg>
+        <div class="abs arrow fade" style="left:396px;top:308px;--d:3s">→</div>
+        <div class="abs card key in" style="--d:3.4s"><small>POSITION KEY</small>.....<br>.....<br>.O...<br>MMO..</div>
+        <div class="abs arrow fade" style="left:712px;top:308px;--d:6s">→</div>
+        <svg class="abs" style="left:772px;top:196px" width="460" height="330" aria-hidden="true">
+          <line x1="10" y1="200" x2="450" y2="200" stroke="#2a3663" stroke-width="2"/>
+          <g id="bars4"></g>
+          <rect id="bestbox" class="best" x="282" y="50" width="76" height="262" rx="10" style="--d:12s"/>
+        </svg>
+        <div class="abs in mono" style="left:444px;top:462px;font-size:19px;color:var(--amber);--d:8.5s">HashMap&lt;String, double[]&gt;</div>
+        <div class="abs in note" style="left:64px;top:548px;--d:13s">Win: the scores of its moves go <b style="color:var(--win)">up</b>. Loss: they go <b style="color:var(--bad)">down</b>. This is Q-learning.</div>
+      </section>
+
+      <!-- 5 THREADS -->
+      <section class="scene" id="s6">
+        <div class="kicker">04 · Training</div>
+        <h2 class="in">Thousands of games on a <em>thread pool</em></h2>
+        <div id="lanes"></div>
+        <div class="abs card qt in" style="--d:4s"><div class="lock">🔒</div><h3>QTable</h3><code>synchronized</code></div>
+        <div class="abs card res in" style="top:212px;--d:9s"><b>Measured</b><span>37.5% → 58.0%</span><small>win rate vs RandomBot</small></div>
+        <div class="abs card res in" style="top:366px;--d:12s"><b>Run</b><span style="color:var(--amber)">159 ms</span><small>20,000 games · 4 threads</small></div>
+        <div class="abs in note" style="left:64px;top:560px;--d:7s"><span class="chip mono">ExecutorService</span> <span class="chip mono">Callable</span> <span class="chip mono">Future</span> <span class="chip">in Trainer.java</span></div>
+      </section>
+
+      <!-- 6 TEAM -->
+      <section class="scene" id="t6">
+        <div class="kicker">05 · The split</div>
+        <h2 class="in">Four members, <em>four parts</em></h2>
+        <div class="abs card mem in" style="left:64px;--d:1.5s"><small>Member 1</small><h3>Game engine</h3><code>Disc<br>Board<br>GameSession<br>Player<br>InvalidMoveException</code></div>
+        <div class="abs card mem in" style="left:356px;--d:5s"><small>Member 2</small><h3>Bots, learning, threads</h3><code>RandomBot<br>LearningBot<br>QTable<br>Trainer</code></div>
+        <div class="abs card mem in" style="left:648px;--d:8.5s"><small>Member 3</small><h3>Database</h3><code>DBConnection<br>GameDao<br>GameRecord<br>schema.sql</code></div>
+        <div class="abs card mem in" style="left:940px;width:276px;--d:12s"><small>Member 4</small><h3>App, input, reports</h3><code>Main<br>ConsoleIO<br>HumanPlayer<br>ReportService</code></div>
+        <div class="abs in note" style="left:64px;top:540px;--d:15s">Each part shows a different unit of the course. Together they cover all of them.</div>
+      </section>
+
+      <!-- 7 MEMBER 1 -->
+      <section class="scene" id="t7">
+        <div class="kicker">06 · Member 1</div>
+        <h2 class="in">Game engine: <em>the rules of Connect Four</em></h2>
+        <div class="abs colhead fade"><div>Class file</div><div>Java concept</div><div>What it does</div></div>
+        <div class="abs card row in r1"><b>Disc.java</b><code>enum</code><span>Empty, X or O</span></div>
+        <div class="abs card row in r2"><b>Board.java</b><code>2D array · StringBuilder</code><span>Grid, drop, win check, drawing</span></div>
+        <div class="abs card row in r3"><b>GameSession.java</b><code>lambda callback</code><span>Runs one game, turn by turn</span></div>
+        <div class="abs card row in r4"><b>Player.java</b><code>interface</code><span>One contract for human and bots</span></div>
+        <div class="abs card row in r5"><b>InvalidMoveException.java</b><code>custom checked exception</code><span>Column full or out of range</span></div>
+        <div class="abs task in" style="--d:15s"><b>Your own task:</b> add a board-size choice, and a test for a win on a 6 by 7 board.</div>
+      </section>
+
+      <!-- 8 MEMBER 2 -->
+      <section class="scene" id="t8">
+        <div class="kicker">07 · Member 2</div>
+        <h2 class="in">Bots, learning and <em>threads</em></h2>
+        <div class="abs colhead fade"><div>Class file</div><div>Java concept</div><div>What it does</div></div>
+        <div class="abs card row in r1"><b>RandomBot.java</b><code>implements · Math.random</code><span>Plays any valid column</span></div>
+        <div class="abs card row in r2"><b>LearningBot.java</b><code>ArrayList · Q-learning rule</code><span>Picks the best score, then learns</span></div>
+        <div class="abs card row in r3"><b>QTable.java</b><code>HashMap · synchronized</code><span>The shared notebook</span></div>
+        <div class="abs card row in r4"><b>Trainer.java</b><code>ExecutorService · Future</code><span>Trains on threads, measures win rate</span></div>
+        <div class="abs task in" style="top:470px;--d:13s"><b>Your own task:</b> make exploration fall from 0.30 to 0.05, and record the win rates.</div>
+        <div class="abs in note" style="left:64px;top:524px;--d:15.5s">The hardest part. Know the update rule and why the notebook needs a lock.</div>
+      </section>
+
+      <!-- 9 MEMBER 3 -->
+      <section class="scene" id="t9">
+        <div class="kicker">08 · Member 3</div>
+        <h2 class="in">Database: <em>JDBC and MySQL</em></h2>
+        <div class="abs colhead fade"><div>Class file</div><div>Java concept</div><div>What it does</div></div>
+        <div class="abs card row in r1"><b>DBConnection.java</b><code>BufferedReader · DriverManager</code><span>Reads the config, opens MySQL</span></div>
+        <div class="abs card row in r2"><b>GameDao.java</b><code>PreparedStatement · ResultSet</code><span>Saves and reads games</span></div>
+        <div class="abs card row in r3"><b>GameRecord.java</b><code>encapsulation</code><span>One row of the games table</span></div>
+        <div class="abs card row in r4"><b>schema.sql</b><code>SQL</code><span>Creates the games table</span></div>
+        <div class="abs task in" style="top:470px;--d:13s"><b>Your own task:</b> add findByPlayer to GameDao, and a "My games" menu option.</div>
+        <div class="abs in note" style="left:64px;top:524px;--d:15.5s"><b style="color:var(--bad)">Do first:</b> install MySQL, run schema.sql, create config/db-config.txt.</div>
+      </section>
+
+      <!-- 10 MEMBER 4 -->
+      <section class="scene" id="t10">
+        <div class="kicker">09 · Member 4</div>
+        <h2 class="in">App, input and <em>reports</em></h2>
+        <div class="abs colhead fade"><div>Class file</div><div>Java concept</div><div>What it does</div></div>
+        <div class="abs card row in r1"><b>Main.java</b><code>switch · try / catch</code><span>Builds the objects, runs the menu</span></div>
+        <div class="abs card row in r2"><b>ConsoleIO.java</b><code>BufferedReader · parseInt</code><span>Safe keyboard input</span></div>
+        <div class="abs card row in r3"><b>HumanPlayer.java</b><code>implements Player</code><span>A person as a player</span></div>
+        <div class="abs card row in r4"><b>ReportService.java</b><code>Streams · BufferedWriter</code><span>Reports and CSV export</span></div>
+        <div class="abs task in" style="top:470px;--d:13s"><b>Your own task:</b> add an "average moves per game" report, and a test for it.</div>
+        <div class="abs in note" style="left:64px;top:524px;--d:15.5s">Also runs the keyboard in the demo, and keeps the tests and the documents.</div>
+      </section>
+
+      <!-- 11 DEMO -->
+      <section class="scene" id="t11">
+        <div class="kicker">10 · The demo</div>
+        <h2 class="in">Six steps, about <em>five minutes</em></h2>
+        <div class="abs colhead fade"><div>Step</div><div>Speaker</div><div>What the examiner sees</div></div>
+        <div class="abs card row in r1"><b>1 Start, type "abc"</b><code>Member 4</code><span>The app asks again, no crash</span></div>
+        <div class="abs card row in r2"><b>2 Play vs RandomBot</b><code>Member 1, then Member 3</code><span>A game, then "Game saved"</span></div>
+        <div class="abs card row in r3"><b>3 Play untrained bot</b><code>Member 2</code><span>The bot plays weakly</span></div>
+        <div class="abs card row in r4"><b>4 Train, play again</b><code>Member 2</code><span>Win rate before and after</span></div>
+        <div class="abs card row in r5"><b>5 Reports and CSV</b><code>Member 4</code><span>Results, leaderboard, export</span></div>
+        <div class="abs card row in r6"><b>6 Tests and checks</b><code>Member 4</code><span>10 of 10 PASS, handout check PASS</span></div>
+      </section>
+
+      <!-- 12 TO DO -->
+      <section class="scene" id="t12">
+        <div class="kicker">11 · Before the evaluation</div>
+        <h2 class="in">What is <em>still open</em></h2>
+        <div class="abs colhead fade"><div>To do</div><div>Who</div><div>Why</div></div>
+        <div class="abs card row in r1"><b>Set up MySQL</b><code>Member 3</code><span>Saving and reports are not tested yet</span></div>
+        <div class="abs card row in r2"><b>Create the GitHub repo</b><code>One member, add all four</code><span>Mandatory; no commits yet</span></div>
+        <div class="abs card row in r3"><b>Do your own task</b><code>Everyone, alone</code><span>Commit it from your own account</span></div>
+        <div class="abs card row in r4"><b>Read your classes</b><code>Everyone</code><span>Be able to explain every line</span></div>
+        <div class="abs card row in r5"><b>Rehearse twice</b><code>All four together</code><span>The prototype has 9 of the 25 marks</span></div>
+        <div class="abs in note" style="left:64px;top:528px;--d:15s">We used an AI assistant to help write this code. If asked, say so, and show your own work.</div>
+      </section>
+
+      <!-- 13 CLOSE -->
+      <section class="scene" id="s11">
+        <div class="abs card stat pop" style="left:64px;--d:.6s"><b>16</b><small>class files</small></div>
+        <div class="abs card stat pop" style="left:360px;--d:1.1s"><b>10/10</b><small>tests pass</small></div>
+        <div class="abs card stat pop" style="left:656px;--d:1.6s"><b>4</b><small>members, all present</small></div>
+        <div class="abs card stat pop" style="left:952px;--d:2.1s"><b>25</b><small>marks</small></div>
+        <div class="abs end in" style="--d:3.4s">ZER<span class="o">O</span><span class="dash">-</span>SUM</div>
+        <div class="abs line in" style="--d:4.6s">Know your code. Show your own work. Read CE3_Team_Work.pdf.</div>
+      </section>
+
+      <div class="cap" aria-live="polite"><span id="cap"></span></div>
+      <div class="cover" id="cover"><button id="start">▶ Play with sound</button><small id="coverNote">About 5 minutes · narration and captions</small></div>
+    </div>
+  </div>
+
+  <div class="bar-ui">
+    <button id="bPlay">▶ Play</button><button id="bPrev" aria-label="Previous scene">◀</button><button id="bNext" aria-label="Next scene">▶</button>
+    <div class="segs" id="segs" aria-label="Scenes"></div>
+    <button id="bVoice" aria-pressed="true">Voice</button><button id="bMusic" aria-pressed="true">Music</button><button id="bFull">Fullscreen</button>
+  </div>
+  <p class="meta" id="meta"><b>ZERO-SUM CE-III prototype: team briefing.</b> Keys: Space plays or pauses, the arrow keys change scene. The voice uses your browser's built-in speech. If you hear no voice, the captions still tell the full story.</p>
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) { e.setAttribute(k, attrs[k]); } if (parent) { parent.appendChild(e); } return e; }
+
+  // ---------- build the boards (5 columns x 4 rows, like the project default) ----------
+  function buildBoard(id, cell, moves, start, step, win, winDelay) {
+    var el = document.getElementById(id), cols = 5, rows = 4, pad = 14;
+    var w = cols * cell + pad * 2, h = rows * cell + pad * 2;
+    el.setAttribute('width', w); el.setAttribute('height', h);
+    svg('rect', { x: 0, y: 0, width: w, height: h, rx: 22, 'class': 'plate' }, el);
+    function cx(c) { return pad + (c - 1) * cell + cell / 2; }
+    function cy(r) { return pad + (rows - r) * cell + cell / 2; }
+    for (var c = 1; c <= cols; c++) { for (var r = 1; r <= rows; r++) { svg('circle', { cx: cx(c), cy: cy(r), r: cell * 0.4, 'class': 'hole' }, el); } }
+    moves.forEach(function (m, i) {
+      var d = svg('circle', { cx: cx(m[0]), cy: cy(m[1]), r: cell * 0.4, 'class': 'disc ' + (m[2] ? 'pB' : 'pA') }, el);
+      d.style.setProperty('--d', (start + i * step) + 's');
+    });
+    if (win) {
+      var l = svg('line', { x1: cx(win[0]), y1: cy(win[1]), x2: cx(win[2]), y2: cy(win[3]), pathLength: 1, 'class': 'winline' }, el);
+      l.style.setProperty('--d', winDelay + 's');
+    }
+  }
+  // Scene 3: amber completes the bottom row, columns 2 to 5.
+  buildBoard('b3', 114, [[2,1,0],[2,2,1],[3,1,0],[3,2,1],[4,1,0],[1,1,1],[5,1,0]], 2.4, 0.95, [2,1,5,1], 9.4);
+  // Scene 4: the position behind the key "MMO.." (M = mover = amber).
+  buildBoard('b4', 62, [[1,1,0],[3,1,1],[2,1,0],[2,2,1]], 1.2, 0.35, null, 0);
+
+  // Scene 4 score bars.
+  (function () {
+    var g = document.getElementById('bars4'), vals = [0.12, -0.30, 0.05, 0.62, 0.00], base = 200, scale = 220;
+    vals.forEach(function (v, i) {
+      var x = 30 + i * 88, hgt = Math.max(4, Math.abs(v) * scale);
+      var r = svg('rect', { x: x, y: v >= 0 ? base - hgt : base, width: 52, height: hgt, rx: 6, fill: v > 0.5 ? '#7dffb5' : (v < 0 ? '#ff6b81' : '#4cc9f0'), 'class': 'bar ' + (v >= 0 ? 'up' : 'down') }, g);
+      r.style.setProperty('--d', (7 + i * 0.5) + 's');
+      var t = svg('text', { x: x + 26, y: v >= 0 ? base - hgt - 12 : base + hgt + 24, 'text-anchor': 'middle', 'font-size': 17, 'class': 'v fade' }, g);
+      t.textContent = (v > 0 ? '+' : '') + v.toFixed(2); t.style.setProperty('--d', (7.6 + i * 0.5) + 's');
+      var c = svg('text', { x: x + 26, y: 304, 'text-anchor': 'middle', 'font-size': 15 }, g); c.textContent = 'col ' + (i + 1);
+    });
+  })();
+
+  // Scene 1 falling discs.
+  (function () {
+    var rain = document.getElementById('rain');
+    for (var i = 0; i < 16; i++) {
+      var c = svg('circle', { cx: 40 + ((i * 197) % 1200), cy: 0, r: 16 + (i % 4) * 9, fill: i % 2 ? '#4cc9f0' : '#ffc247', opacity: 0, 'class': 'raindisc' }, rain);
+      c.style.setProperty('--d', (0.2 + (i * 0.37) % 4.6) + 's');
+    }
+  })();
+
+  // Scene 6 thread lanes.
+  (function () {
+    var box = document.getElementById('lanes'), html = '';
+    for (var t = 0; t < 8; t++) {
+      html += '<div class="abs lane fade" style="top:' + (232 + t * 38) + 'px;--d:' + (1.4 + t * 0.25) + 's"><b>THREAD ' + (t + 1) + '</b>';
+      for (var k = 0; k < 3; k++) { html += '<i style="background:' + ((t + k) % 2 ? '#4cc9f0' : '#ffc247') + ';--d:' + (2.4 + t * 0.19 + k * 0.8).toFixed(2) + 's"></i>'; }
+      html += '</div>';
+    }
+    box.innerHTML = html;
+  })();
+
+  // ---------- narration ----------
+  var script = [
+    ['Hello team.', 'This is our briefing for the CE three evaluation of ZERO-SUM.', 'It shows what we will present, and who owns which part.'],
+    ['The evaluation has twenty-five marks, in five parts.', 'Three marks for the problem statement. Two for objectives and scope.', 'Nine marks for the design and a working prototype. That is the biggest part.', 'Six marks for using all course concepts. Five for code quality, GitHub history and documents.', 'Remember the rules. If you are absent, you get zero. GitHub is mandatory. And each of us must explain our own code.'],
+    ['For this evaluation we show a small version that really runs.', 'It has sixteen classes, in the folder called ce3 prototype.', 'It is Connect Four in the terminal.', 'From the menu you can play against a random bot, play against the learning bot, play with two people, train the bot, and see reports.'],
+    ['Here is how the bot learns.', 'It keeps a notebook. For every board position, the notebook stores one score for each column.', 'The bot plays the column with the highest score.', 'After a win, the scores of its moves go up. After a loss, they go down.', 'This is called Q-learning.'],
+    ['One game teaches very little.', 'So the Trainer class plays thousands of games on a thread pool.', 'All threads share one notebook, so it is synchronized.', 'We measured it. Twenty thousand games on four threads took less than one second.', 'The win rate against the random bot went from thirty-seven percent to fifty-eight percent.'],
+    ['Now the split. We have four parts.', 'Member one has the game engine.', 'Member two has the bots, the learning and the threads.', 'Member three has the database.', 'Member four has the app, the input and the reports.'],
+    ['Member one. The game engine.', 'Disc is an enum. Board holds a two dimensional array, drops discs and checks for a win.', 'GameSession runs one game. Player is the interface for every player. And InvalidMoveException reports an illegal column.', 'Your own task: add a board size choice, and a test for a bigger board.'],
+    ['Member two. Bots, learning and threads.', 'RandomBot plays any valid column. LearningBot picks the best score and learns after each game.', 'QTable is the synchronized HashMap. Trainer runs the thread pool.', 'This is the hardest part. Know the update rule, and why the notebook needs a lock.', 'Your own task: make exploration go down during training, and record the win rates.'],
+    ['Member three. The database.', 'DBConnection reads the settings file and opens MySQL. GameDao saves and reads games with PreparedStatement.', 'GameRecord is one row of the table.', 'Please do this first: install MySQL, run the schema file, and create the config file.', 'Your own task: add a find by player method, and a menu option for it.'],
+    ['Member four. App, input and reports.', 'Main builds the objects and runs the menu. ConsoleIO reads the keyboard safely.', 'HumanPlayer is a person as a player. ReportService builds reports with Streams and exports CSV.', 'You also run the keyboard in the demo, and keep the tests and documents.', 'Your own task: add a report for average moves per game, with a test.'],
+    ['The demo has six steps.', 'Member four starts the app and types wrong input. Member one plays a game, and member three shows it saved in MySQL.', 'Member two plays the untrained bot, trains it, and plays again.', 'Member four shows the reports, the CSV export, and the tests.'],
+    ['Some things are still open.', 'MySQL is not set up, so saving and reports are not tested yet.', 'There is no GitHub repository yet, and it is mandatory.', 'Each of us must do our own task alone, and commit it from our own account.', 'And we should rehearse the full demo two times, all four together.'],
+    ['That is the plan.', 'Read your classes until you can explain every line.', 'The details are in the file CE3 Team Work, in the docs folder.', 'Good luck, team.']
+  ];
+  var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+  var durs = script.map(function (s) { var w = s.join(' ').split(/\s+/).length; return Math.max(11, w / 2.25 + 3); });
+
+  var stage = document.getElementById('stage'), frame = document.getElementById('frame'), capEl = document.getElementById('cap');
+  var idx = 0, t = 0, playing = false, started = false, ended = false;
+  var voiceOn = true, musicOn = true, synth = window.speechSynthesis || null, voice = null;
+  var tok = 0, speaking = false, heard = false, speechBroken = !synth, sceneSpoken = false;
+
+  function pickVoice() {
+    if (!synth) { return; }
+    var vs = synth.getVoices() || [], want = [/Natural.*English/i, /Google UK English Male/i, /Google US English/i, /en-GB/i, /en-US/i, /^en/i];
+    for (var i = 0; i < want.length && !voice; i++) { for (var j = 0; j < vs.length; j++) { if (want[i].test(vs[j].name) || want[i].test(vs[j].lang)) { voice = vs[j]; break; } } }
+  }
+  if (synth) { pickVoice(); try { synth.onvoiceschanged = pickVoice; } catch (e) {} }
+
+  function setCap(k) { capEl.textContent = script[idx][k] || ''; }
+  function speakScene() {
+    var my = ++tok; speaking = false; sceneSpoken = true;
+    if (!synth) { return; }
+    try { synth.cancel(); } catch (e) {}
+    if (!voiceOn || speechBroken) { return; }
+    speaking = true; heard = false;
+    var lines = script[idx];
+    setTimeout(function () {
+      if (my !== tok) { return; }
+      lines.forEach(function (line, k) {
+        var u = new SpeechSynthesisUtterance(line);
+        if (voice) { u.voice = voice; } u.lang = voice ? voice.lang : 'en-US'; u.rate = 0.96; u.pitch = 1;
+        u.onstart = function () { if (my === tok) { heard = true; setCap(k); } };
+        u.onend = function () { if (my === tok && k === lines.length - 1) { speaking = false; } };
+        u.onerror = function (ev) { if (my === tok && ev.error !== 'canceled' && ev.error !== 'interrupted') { speaking = false; speechBroken = true; noteNoVoice(); } };
+        try { synth.speak(u); } catch (e) { speaking = false; speechBroken = true; noteNoVoice(); }
+      });
+    }, 80);
+  }
+  function noteNoVoice() {
+    document.getElementById('meta').innerHTML = '<b>The voice is not available in this view, so the captions tell the story.</b> For narration, open the file <code>ce3-prototype/docs/ce3-team-briefing.html</code> from the project folder in Chrome or Edge.';
+    document.getElementById('bVoice').setAttribute('aria-pressed', 'false');
+  }
+
+  // ---------- music: a soft pad made with WebAudio ----------
+  var ctx = null, master = null;
+  function startMusic() {
+    if (ctx || !musicOn) { if (ctx && musicOn) { ctx.resume(); } return; }
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { return; }
+    try {
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 820; master.connect(lp); lp.connect(ctx.destination);
+      [110, 164.81, 220, 261.63, 329.63].forEach(function (f, i) {
+        [-4, 4].forEach(function (det) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = i < 2 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = det; g.gain.value = i < 2 ? 0.05 : 0.022;
+          o.connect(g); g.connect(master); o.start();
+        });
+      });
+      var lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.25; lfo.connect(lg); lg.connect(master.gain); lfo.start();
+      master.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 4);
+    } catch (e) { ctx = null; }
+  }
+  function pauseMusic() { if (ctx) { try { ctx.suspend(); } catch (e) {} } }
+
+  // ---------- scene control ----------
+  var segs = document.getElementById('segs');
+  scenes.forEach(function (s, i) {
+    var b = document.createElement('button'); b.setAttribute('aria-label', 'Scene ' + (i + 1)); b.id = 'seg' + i; b.innerHTML = '<i></i>';
+    b.addEventListener('click', function () { begin(); goTo(i); }); segs.appendChild(b);
+  });
+  function paintSegs() {
+    scenes.forEach(function (s, i) { segs.children[i].firstChild.style.width = (i < idx ? 100 : (i === idx ? Math.min(100, t / durs[idx] * 100) : 0)) + '%'; });
+  }
+  function goTo(i) {
+    idx = Math.max(0, Math.min(scenes.length - 1, i)); t = 0; ended = false; sceneSpoken = false;
+    scenes.forEach(function (s, k) { s.classList.remove('on'); });
+    void stage.offsetWidth; // restart the CSS animations of the scene
+    scenes[idx].classList.add('on');
+    capEl.textContent = '';
+    hooks();
+    if (playing) { speakScene(); } else { tok++; if (synth) { try { synth.cancel(); } catch (e) {} } }
+    paintSegs();
+  }
+  function setPlaying(p) {
+    playing = p;
+    stage.classList.toggle('paused', !p);
+    document.getElementById('bPlay').textContent = p ? '❚❚ Pause' : '▶ Play';
+    if (p) {
+      if (musicOn) { startMusic(); }
+      if (synth && synth.paused) { try { synth.resume(); } catch (e) {} } else if (!sceneSpoken) { speakScene(); }
+    } else {
+      pauseMusic();
+      if (synth && synth.speaking) { try { synth.pause(); } catch (e) {} }
+    }
+  }
+  function begin() { if (!started) { started = true; document.getElementById('cover').hidden = true; goTo(0); } }
+  function toggle() {
+    if (!started) { begin(); setPlaying(true); return; }
+    if (ended) { goTo(0); setPlaying(true); return; }
+    setPlaying(!playing);
+  }
+
+  // Numbers that depend on scene time (so pause and replay stay correct).
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+  function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  var pts = [[0, 37.5], [0.1, 57], [0.25, 74], [0.5, 79.5], [1, 85.5]];
+  function hooks() {
+    if (false) {
+      document.getElementById('cSafe').textContent = fmt(80000 * ease((t - 13.5) / 4));
+      document.getElementById('cUnsafe').textContent = fmt(49183 * ease((t - 16.5) / 4));
+    }
+    if (false) {
+      var p = ease((t - 3) / 8) , v = 37.5;
+      for (var i = 1; i < pts.length; i++) { if (p <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; v = a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]); break; } v = pts[i][1]; }
+      document.getElementById('rate').textContent = v.toFixed(1);
+    }
+  }
+
+  var last = 0;
+  function loop(now) {
+    var dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+    if (playing) {
+      t += dt; hooks();
+      // No voice heard after 3 seconds: fall back to timed captions.
+      if (voiceOn && !speechBroken && speaking && !heard && t > 3.2) { speechBroken = true; speaking = false; noteNoVoice(); }
+      if (!voiceOn || speechBroken) { var L = script[idx].length; setCap(Math.min(L - 1, Math.floor(t / (durs[idx] - 1) * L))); }
+      if (t >= durs[idx] && (!speaking || t >= durs[idx] + 12)) {
+        if (idx < scenes.length - 1) { goTo(idx + 1); }
+        else { ended = true; setPlaying(false); document.getElementById('bPlay').textContent = '↻ Replay'; capEl.textContent = ''; }
+      }
+      paintSegs();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---------- fit the 1280x720 stage into the frame ----------
+  function fit() {
+    var w = frame.clientWidth, h = frame.clientHeight, s = Math.min(w / 1280, h / 720);
+    stage.style.transform = 'translate(' + ((w - 1280 * s) / 2) + 'px,' + ((h - 720 * s) / 2) + 'px) scale(' + s + ')';
+  }
+  fit(); window.addEventListener('resize', fit); document.addEventListener('fullscreenchange', function () { setTimeout(fit, 60); });
+  if (window.ResizeObserver) { new ResizeObserver(fit).observe(frame); }
+
+  // ---------- buttons and keys ----------
+  document.getElementById('start').addEventListener('click', toggle);
+  document.getElementById('bPlay').addEventListener('click', toggle);
+  document.getElementById('bPrev').addEventListener('click', function () { begin(); goTo(idx - 1); });
+  document.getElementById('bNext').addEventListener('click', function () { begin(); goTo(idx + 1); });
+  document.getElementById('bVoice').addEventListener('click', function () {
+    voiceOn = !voiceOn; this.setAttribute('aria-pressed', voiceOn && !speechBroken);
+    if (!voiceOn) { tok++; speaking = false; if (synth) { try { synth.cancel(); } catch (e) {} } } else if (playing) { speakScene(); }
+  });
+  document.getElementById('bMusic').addEventListener('click', function () {
+    musicOn = !musicOn; this.setAttribute('aria-pressed', musicOn);
+    if (musicOn && playing) { startMusic(); } else { pauseMusic(); }
+  });
+  document.getElementById('bFull').addEventListener('click', function () {
+    try { if (document.fullscreenElement) { document.exitFullscreen(); } else if (frame.requestFullscreen) { var r = frame.requestFullscreen(); if (r && r.catch) { r.catch(function () {}); } } } catch (e) {}
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /BUTTON|INPUT/.test(e.target.tagName) && e.key === ' ') { return; }
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight') { begin(); goTo(idx + 1); }
+    else if (e.key === 'ArrowLeft') { begin(); goTo(idx - 1); }
+  });
+  window.addEventListener('pagehide', function () { if (synth) { try { synth.cancel(); } catch (e) {} } });
+  paintSegs();
+})();
+</script>

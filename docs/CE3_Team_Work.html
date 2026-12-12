@@ -1,0 +1,270 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ZERO-SUM CE-III Team Work</title>
+<style>
+@page { size: A4; margin: 15mm 14mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.3pt; color: #172030; line-height: 1.42; margin: 0; background: #fff; }
+h1 { font-size: 21pt; margin: 0 0 2px; }
+h2 { font-size: 14.5pt; margin: 14px 0 4px; padding-bottom: 3px; border-bottom: 2px solid #1d5bc0; color: #1d5bc0; }
+h3 { font-size: 11.3pt; margin: 10px 0 3px; color: #1d5bc0; }
+p { margin: 3px 0 6px; }
+.sub { color: #5b6678; margin: 0 0 8px; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; }
+th, td { border: 1px solid #c3cad5; padding: 3.5px 6px; text-align: left; vertical-align: top; }
+th { background: #e2ebfa; }
+td.n, th.n { text-align: right; }
+code { font-family: Consolas, monospace; font-size: 9.3pt; background: #eef1f5; padding: 0 2px; }
+pre { font-family: Consolas, monospace; font-size: 8.8pt; background: #f2f4f7; padding: 6px 8px; margin: 4px 0; white-space: pre-wrap; }
+ul, ol { margin: 2px 0 6px; padding-left: 18px; }
+li { margin: 1px 0; }
+.say { background: #e2ebfa; border-left: 4px solid #1d5bc0; padding: 5px 9px; margin: 6px 0; }
+.warn { background: #fff4e0; border-left: 4px solid #c47c00; padding: 5px 9px; margin: 6px 0; }
+.name { display: inline-block; min-width: 140px; border-bottom: 1px solid #333; }
+.rank { display: inline-block; font-weight: 700; color: #fff; background: #1d5bc0; border-radius: 9px; padding: 0 8px; font-size: 9pt; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+ul.check { list-style: none; padding-left: 2px; }
+ul.check li::before { content: ""; display: inline-block; width: 9px; height: 9px; border: 1.3px solid #333; margin-right: 6px; vertical-align: -1px; }
+</style></head><body>
+
+<!-- PAGE 1 -->
+<div class="page">
+<h1>ZERO-SUM: CE-III Milestone 1, Team Work</h1>
+<p class="sub"><i>ZERO-SUM: A Self-Learning Connect Four Engine Using Reinforcement Learning and Parallel Self-Play</i><br>
+Programming in Java (25CSE0202) &middot; CE-III Project Milestone Evaluation (25 marks) &middot; folder: <code>ce3-prototype/</code></p>
+
+<h2>What milestone 1 is</h2>
+<p>This is the <b>first working skeleton</b> of the project, not the final product. It has the full package structure, a working terminal game, a first version of the learning bot, and games saved to a file. Parallel training, the MySQL tables and the full reports are planned for the next milestones.</p>
+
+<h2>Team, parts and difficulty</h2>
+<table>
+<tr><th>Rank</th><th>Member</th><th>Name</th><th>Part</th><th>Class files</th></tr>
+<tr><td><span class="rank">1 hardest</span></td><td>2</td><td><span class="name">&nbsp;</span></td><td>Players and first learning</td><td><code>Player</code>, <code>RandomBot</code>, <code>LearningBot</code>, <code>QTable</code>, <code>Trainer</code> (5)</td></tr>
+<tr><td><span class="rank">2</span></td><td>4</td><td><span class="name">&nbsp;</span></td><td>Menu, input and stats</td><td><code>Main</code>, <code>ConsoleIO</code>, <code>HumanPlayer</code>, <code>ReportService</code> (4)</td></tr>
+<tr><td><span class="rank">3</span></td><td>1</td><td><span class="name">&nbsp;</span></td><td>Game engine</td><td><code>Disc</code>, <code>Board</code>, <code>GameSession</code>, <code>InvalidMoveException</code> (4)</td></tr>
+<tr><td><span class="rank">4 easiest</span></td><td>3</td><td><span class="name">&nbsp;</span></td><td>Saving games</td><td><code>GameRecord</code>, <code>GameFileStore</code>, <code>DBConnection</code> (3)</td></tr>
+</table>
+<p>Total: 16 class files in 9 packages, plus <code>ManualTestRunner</code> (tests, not counted).</p>
+<ul>
+  <li><b>Member 2 is hardest:</b> the learning rule (Q-learning) and why the bot improves need the most explanation.</li>
+  <li><b>Member 4 is second:</b> <code>Main</code> connects every part, so this member must know a little of everyone's code; Streams questions are common.</li>
+  <li><b>Member 1 is third:</b> basic Java (enum, 2D array, exception); only the win check needs tracing on paper.</li>
+  <li><b>Member 3 is easiest:</b> reading and writing a text file, plus one JDBC connection check.</li>
+</ul>
+
+<h2>Rubric map (25 marks)</h2>
+<table>
+<tr><th>Criterion</th><th class="n">Marks</th><th>What we show</th><th>Lead</th></tr>
+<tr><td>1. Problem statement</td><td class="n">3</td><td>The problem, the users and the need (section 1)</td><td>Member 2</td></tr>
+<tr><td>2. Objectives and scope</td><td class="n">2</td><td>Measurable objectives, use cases, expected outputs, boundaries (section 2)</td><td>Member 4</td></tr>
+<tr><td>3. Design and prototype</td><td class="n">9</td><td>Package structure, data model, application flow, live demo (section 3, demo)</td><td>All four</td></tr>
+<tr><td>4. Integration of course concepts</td><td class="n">6</td><td>OOP and collections; first use of exceptions, file persistence and JDBC (section 4)</td><td>Each member</td></tr>
+<tr><td>5. Code quality, progress, documentation</td><td class="n">5</td><td>Readable code, GitHub history, README with status, setup and pending work (section 5)</td><td>Member 4</td></tr>
+</table>
+
+<h2>Status (25 Nov 2026)</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Compile</td><td>PASS</td></tr>
+<tr><td>Handout check (<code>bash ../scripts/check_handout.sh src/main/java</code>)</td><td>PASS: 16 class files, 0 unused</td></tr>
+<tr><td>Tests (<code>ManualTestRunner</code>)</td><td>10 of 10 PASS</td></tr>
+<tr><td>Practice, 20,000 games, one thread</td><td>Win rate vs RandomBot 37.5% &rarr; 58.5%, in 248 ms</td></tr>
+<tr><td>Save a game and show history</td><td>Works: the game appears in <code>data/games.txt</code>, history and stats</td></tr>
+<tr><td>Database check without MySQL</td><td>Clean message "Database not available", SQL state 08001, no crash</td></tr>
+<tr><td>GitHub repository</td><td><b>To do (mandatory)</b></td></tr>
+</table>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+<h2>1. Problem statement</h2>
+<p>Most game bots follow rules that a programmer writes by hand, and machine-learning bots usually need many labelled examples. Connect Four has no labelled "best move" data. <b>Problem:</b> can a Java program learn to play Connect Four from only the result of each game (win, draw or loss), using only the Java features of this course?</p>
+<p><b>Users:</b> a player at a terminal who plays against the bots; the team, who measure whether the bot really learns. <b>Need:</b> a clear, measurable demonstration of learning without any machine-learning library.</p>
+
+<h2>2. Objectives and scope</h2>
+<table>
+<tr><th>Objective (measurable)</th><th>Milestone 1</th></tr>
+<tr><td>O1. Play a full Connect Four game in the terminal; bad input never crashes the program</td><td>Done</td></tr>
+<tr><td>O2. A learning bot whose win rate against a random bot rises after practice</td><td>Done (37.5% &rarr; 58.5%)</td></tr>
+<tr><td>O3. Every finished game is saved and can be listed again later</td><td>Done (text file)</td></tr>
+<tr><td>O4. Statistics: results and a leaderboard of win rates</td><td>Done</td></tr>
+<tr><td>O5. Train on several threads at once</td><td>Planned</td></tr>
+<tr><td>O6. Store games, moves and training results in MySQL</td><td>Planned (connection check only)</td></tr>
+</table>
+<div class="two">
+<div><b>Use cases and expected output</b><ul>
+<li>Play vs a friend / RandomBot / LearningBot &rarr; board after each move, then "Name wins!" or "Draw", then "Saved to data/games.txt"</li>
+<li>Let LearningBot practice &rarr; win rate before and after, time, notebook size</li>
+<li>Game history and stats &rarr; last 5 games, results per type, leaderboard</li>
+<li>Check database connection &rarr; MySQL version, or a clear "not available" message</li></ul></div>
+<div><b>Boundaries</b><ul>
+<li>Terminal only, board 5 columns x 4 rows, win length 4</li>
+<li>One thread; the notebook is kept in memory for one run</li>
+<li>Java 21 handout features only; one library: MySQL JDBC driver</li>
+<li>Out of scope: GUI, network play, neural networks, an "unbeatable" bot</li></ul></div>
+</div>
+
+<h2>3. Design</h2>
+<table>
+<tr><th>Package</th><th>Classes</th><th>Why it exists</th></tr>
+<tr><td><code>com.zerosum</code></td><td><code>Main</code></td><td>Starts the program and runs the menu</td></tr>
+<tr><td><code>app</code></td><td><code>ConsoleIO</code></td><td>The only place that reads the keyboard</td></tr>
+<tr><td><code>game</code></td><td><code>Disc</code>, <code>Board</code>, <code>GameSession</code></td><td>The rules; never prints, never saves</td></tr>
+<tr><td><code>player</code></td><td><code>Player</code>, <code>HumanPlayer</code>, <code>RandomBot</code>, <code>LearningBot</code></td><td>Everyone who can make a move</td></tr>
+<tr><td><code>learning</code></td><td><code>QTable</code>, <code>Trainer</code></td><td>The bot's notebook and its practice</td></tr>
+<tr><td><code>model</code></td><td><code>GameRecord</code></td><td>One finished game as data</td></tr>
+<tr><td><code>io</code></td><td><code>GameFileStore</code></td><td>Saves and loads games in a text file</td></tr>
+<tr><td><code>db</code></td><td><code>DBConnection</code></td><td>First JDBC step: connection check</td></tr>
+<tr><td><code>service</code></td><td><code>ReportService</code></td><td>Statistics with Streams</td></tr>
+<tr><td><code>exception</code></td><td><code>InvalidMoveException</code></td><td>Our own error for an illegal move</td></tr>
+</table>
+<p><b>Data model</b> (one line per game in <code>data/games.txt</code>): <code>player1;player2;winner;result;totalMoves;playedAt</code>, for example <code>Ann;RandomBot;RandomBot;P2_WIN;10;2026-11-25T00:00:20</code>. An empty winner means a draw.</p>
+<p><b>Application flow (one game):</b> <code>Main</code> reads the menu choice through <code>ConsoleIO</code> &rarr; makes the two <code>Player</code> objects and a <code>Board</code> &rarr; <code>GameSession.play()</code> asks each player for a column, drops the disc and checks for a win or a full board &rarr; <code>Main</code> prints the result &rarr; <code>GameFileStore.save()</code> appends a <code>GameRecord</code> line.</p>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+<h2>4. Integration of course concepts</h2>
+<table>
+<tr><th>Course concept</th><th>Where (class file)</th><th>Member</th></tr>
+<tr><td>Classes, objects, constructors, encapsulation</td><td>All classes; private final fields + getters in <code>GameRecord</code></td><td>All</td></tr>
+<tr><td>Interface and polymorphism</td><td><code>Player</code>, implemented by <code>HumanPlayer</code>, <code>RandomBot</code>, <code>LearningBot</code></td><td>2, 4</td></tr>
+<tr><td>Enum</td><td><code>Disc</code> (EMPTY, X, O)</td><td>1</td></tr>
+<tr><td>2D array, StringBuilder</td><td><code>Board</code> (<code>Disc[][]</code>, <code>render()</code>, <code>keyFor()</code>)</td><td>1</td></tr>
+<tr><td>Collections</td><td><code>HashMap</code> in <code>QTable</code>; <code>ArrayList</code> in <code>Board</code>, <code>LearningBot</code>, <code>GameFileStore</code>; <code>TreeMap</code> in <code>ReportService</code></td><td>2, 1, 3, 4</td></tr>
+<tr><td>Exception handling</td><td>Custom <code>InvalidMoveException</code>; <code>NumberFormatException</code> in <code>ConsoleIO</code>; <code>IOException</code> / <code>FileNotFoundException</code> in <code>GameFileStore</code>; <code>SQLException</code> in <code>DBConnection</code></td><td>1, 4, 3</td></tr>
+<tr><td>File persistence</td><td><code>BufferedWriter</code> + <code>FileWriter</code> (append), <code>BufferedReader</code> + <code>FileReader</code>, try-with-resources in <code>GameFileStore</code></td><td>3</td></tr>
+<tr><td>JDBC (first use)</td><td><code>DriverManager</code>, <code>Connection</code>, <code>DatabaseMetaData</code> in <code>DBConnection</code></td><td>3</td></tr>
+<tr><td>Lambdas, method references, Streams</td><td><code>b -&gt; io.println(b.render())</code> in <code>Main</code>; <code>groupingBy</code>, <code>counting</code>, <code>distinct</code>, <code>sorted</code> in <code>ReportService</code></td><td>4</td></tr>
+<tr><td>Planned (next milestone)</td><td><code>ExecutorService</code>, <code>Callable</code>/<code>Future</code>, <code>synchronized</code>; <code>PreparedStatement</code> and transactions</td><td>2, 3</td></tr>
+</table>
+
+<h2>Demo order (about 5 minutes)</h2>
+<table>
+<tr><th>Step</th><th>Action</th><th>Speaker</th></tr>
+<tr><td>1</td><td><code>mvn -q compile exec:java</code>. Menu appears. Type <code>abc</code> and <code>9</code>: the app asks again.</td><td>Member 4</td></tr>
+<tr><td>2</td><td>Option 1 or 2: play a game. Explain the board and the win check.</td><td>Member 1</td></tr>
+<tr><td>3</td><td>"Saved to data/games.txt": open the file and show the line.</td><td>Member 3</td></tr>
+<tr><td>4</td><td>Option 4: practice 20,000 games; read win rate before and after. Option 3: play the bot.</td><td>Member 2</td></tr>
+<tr><td>5</td><td>Option 5: history and stats.</td><td>Member 4</td></tr>
+<tr><td>6</td><td>Option 6: database check (MySQL planned).</td><td>Member 3</td></tr>
+<tr><td>7</td><td>Run the tests (10/10 PASS) and the handout check (PASS).</td><td>Member 4</td></tr>
+</table>
+<pre>cd ce3-prototype
+mvn -q compile exec:java
+mvn -q exec:java "-Dexec.mainClass=com.zerosum.ManualTestRunner" "-Dexec.classpathScope=test"
+bash ../scripts/check_handout.sh src/main/java</pre>
+</div>
+
+<!-- MEMBER 2 -->
+<div class="page">
+<h2>Member 2: Players and first learning <span class="rank">rank 1, hardest</span></h2>
+<div class="say">"I built the bots. <code>LearningBot</code> keeps a notebook of scores in a <code>HashMap</code> and changes them after each game. <code>Trainer</code> lets it practise against <code>RandomBot</code> and measures the win rate."</div>
+<table>
+<tr><th>File</th><th>What it does</th><th>Java</th></tr>
+<tr><td><code>player/Player</code></td><td>Contract for every player: <code>chooseMove(Board, Disc)</code>, <code>getName()</code></td><td>interface</td></tr>
+<tr><td><code>player/RandomBot</code></td><td>Plays a random valid column</td><td><code>implements</code>, <code>Math.random()</code></td></tr>
+<tr><td><code>player/LearningBot</code></td><td>Plays the best-scored column (sometimes random, to explore); remembers its moves; <code>learn(result)</code> updates the scores</td><td><code>ArrayList</code>, <code>Math.pow</code></td></tr>
+<tr><td><code>learning/QTable</code></td><td>Notebook: position text &rarr; one score per column</td><td><code>HashMap&lt;String, double[]&gt;</code></td></tr>
+<tr><td><code>learning/Trainer</code></td><td><code>practice(n)</code> plays n games vs RandomBot and learns; <code>evaluate(200)</code> measures the win rate</td><td>loops, objects</td></tr>
+</table>
+<h3>Viva questions</h3>
+<ol>
+  <li><b>How does the bot learn?</b> After a game, every move it made gets a target: +1 win, &minus;1 loss, 0 draw, times 0.9 for each later move. Then Q = Q + 0.1 &times; (target &minus; Q).</li>
+  <li><b>Work it out for a win with 2 moves.</b> Last move: 0 + 0.1 &times; 1 = 0.1. First move: 0.1 &times; 0.9 = 0.09 (test T-07).</li>
+  <li><b>Why sometimes a random move?</b> To try columns it has not rated yet (exploration). Against a person, exploration is off.</li>
+  <li><b>Why one notebook for X and O?</b> The position key is written from the mover's view (M = mine, O = opponent).</li>
+  <li><b>What is planned?</b> Training on a thread pool, with the notebook made <code>synchronized</code>.</li>
+</ol>
+<h3>My own contribution (do it yourself, then commit)</h3>
+<ul class="check"><li>Make exploration fall from 0.30 to 0.05 during practice, and record the win rates for 20k and 50k games in the README.</li></ul>
+
+<h2>Member 4: Menu, input and stats <span class="rank">rank 2</span></h2>
+<div class="say">"I built the menu, the keyboard input and the statistics. All input goes through <code>ConsoleIO</code>, so wrong input never crashes the program. <code>Main</code> connects all four parts."</div>
+<table>
+<tr><th>File</th><th>What it does</th><th>Java</th></tr>
+<tr><td><code>Main</code></td><td>Builds the objects, runs the menu (options 1&ndash;6, 0), prints results, handles errors</td><td><code>switch</code>, try/catch, lambda</td></tr>
+<tr><td><code>app/ConsoleIO</code></td><td>Reads lines; <code>readInt</code> asks again on letters or out-of-range numbers</td><td><code>BufferedReader</code>, <code>Integer.parseInt</code></td></tr>
+<tr><td><code>player/HumanPlayer</code></td><td>A person as a <code>Player</code>; asks again if the column is full</td><td><code>implements</code></td></tr>
+<tr><td><code>service/ReportService</code></td><td><code>summary</code>: games per result; <code>leaderboard</code>: win rate per player, best first</td><td>Streams, <code>TreeMap</code>, <code>Comparator</code></td></tr>
+</table>
+<h3>Viva questions</h3>
+<ol>
+  <li><b>What happens if I type "abc"?</b> <code>parseInt</code> throws <code>NumberFormatException</code>; <code>ConsoleIO</code> catches it and asks again.</li>
+  <li><b>Explain the lambda <code>b -&gt; io.println(b.render())</code>.</b> <code>GameSession</code> calls it after each move, so the game code itself never prints.</li>
+  <li><b>Explain <code>summary</code>.</b> <code>groupingBy(GameRecord::getResult, TreeMap::new, counting())</code> counts games per result, sorted.</li>
+  <li><b>Why does <code>ReportService</code> not read the file?</b> It takes a list, so the tests can check it without any file.</li>
+</ol>
+<h3>My own contribution (do it yourself, then commit)</h3>
+<ul class="check"><li>Add "7 About" to the menu, and a statistic "average moves per game" with a test.</li></ul>
+</div>
+
+<!-- MEMBER 1 + 3 -->
+<div class="page">
+<h2>Member 1: Game engine <span class="rank">rank 3</span></h2>
+<div class="say">"I built the rules of Connect Four. The board is a 2D array of an enum, and <code>GameSession</code> runs a game between any two objects that implement <code>Player</code>. My classes never print and never save."</div>
+<table>
+<tr><th>File</th><th>What it does</th><th>Java</th></tr>
+<tr><td><code>game/Disc</code></td><td>EMPTY, X, O; <code>opponent()</code> switches turns</td><td>enum with a field</td></tr>
+<tr><td><code>game/Board</code></td><td>Grid 4 x 5; <code>drop</code>, <code>hasWon</code> (4 directions), <code>isFull</code>, <code>validColumns</code>, <code>render</code>, <code>keyFor</code></td><td>2D array, <code>StringBuilder</code>, <code>ArrayList</code></td></tr>
+<tr><td><code>game/GameSession</code></td><td>Runs one game until a win or a full board; returns the winner (EMPTY = draw)</td><td><code>Consumer</code> callback</td></tr>
+<tr><td><code>exception/InvalidMoveException</code></td><td>Column out of range or full</td><td>custom checked exception</td></tr>
+</table>
+<h3>Viva questions</h3>
+<ol>
+  <li><b>How does the win check work?</b> From every cell, look right, down, down-right and down-left, and count 4 of the same disc.</li>
+  <li><b>Why is the exception checked?</b> The compiler forces every caller of <code>drop</code> to handle an illegal move.</li>
+  <li><b>Why does <code>GameSession</code> never print?</b> The bot plays thousands of practice games without output; the menu prints through a lambda.</li>
+</ol>
+<h3>My own contribution (do it yourself, then commit)</h3>
+<ul class="check"><li>Let the user choose the board size (rows 4&ndash;8, columns 4&ndash;9), and add a test for a win on a 6 x 7 board.</li></ul>
+
+<h2>Member 3: Saving games <span class="rank">rank 4, easiest</span></h2>
+<div class="say">"I built the storage. Every finished game becomes a <code>GameRecord</code>, which <code>GameFileStore</code> appends as one line to <code>data/games.txt</code> and reads back for the history. <code>DBConnection</code> is our first JDBC step: it checks the MySQL connection."</div>
+<table>
+<tr><th>File</th><th>What it does</th><th>Java</th></tr>
+<tr><td><code>model/GameRecord</code></td><td>One game: players, winner (null = draw), result, moves, time. <code>toLine()</code> makes a text line; <code>fromLine()</code> reads it back and rejects a bad line</td><td>encapsulation, <code>split</code>, <code>IllegalArgumentException</code></td></tr>
+<tr><td><code>io/GameFileStore</code></td><td><code>save</code> appends one line; <code>loadAll</code> reads all games; a missing file = no games; a bad line is skipped and counted</td><td><code>BufferedWriter</code>, <code>FileWriter(path, true)</code>, <code>BufferedReader</code>, try-with-resources</td></tr>
+<tr><td><code>db/DBConnection</code></td><td>Reads <code>config/db-config.txt</code>; <code>describe()</code> connects and returns the MySQL version and driver</td><td><code>DriverManager</code>, <code>DatabaseMetaData</code>, <code>HashMap</code>, <code>SQLException</code></td></tr>
+</table>
+<h3>Viva questions</h3>
+<ol>
+  <li><b>Why <code>FileWriter(path, true)</code>?</b> <code>true</code> means append, so earlier games are never overwritten.</li>
+  <li><b>Why try-with-resources?</b> The file is closed (and flushed) automatically, also after an error.</li>
+  <li><b>What if the file does not exist?</b> <code>FileNotFoundException</code> is caught and an empty list is returned: no games yet.</li>
+  <li><b>What if a line is broken?</b> <code>fromLine</code> throws <code>IllegalArgumentException</code>; the line is skipped and counted, the program continues.</li>
+  <li><b>Why a file now and MySQL later?</b> A file needs no setup, so the first milestone is reliable. MySQL tables with <code>PreparedStatement</code> are the next step; the connection check is already there.</li>
+  <li><b>Why <code>split(";", -1)</code>?</b> The <code>-1</code> keeps empty fields at the end, for example a draw with no winner.</li>
+</ol>
+<h3>My own contribution (do it yourself, then commit)</h3>
+<ul class="check"><li>Add <code>findByPlayer(String name)</code> to <code>GameFileStore</code> (use a stream with <code>filter</code>) and a menu option "My games".</li></ul>
+</div>
+
+<!-- LAST PAGE -->
+<div class="page">
+<h2>5. Code quality, progress evidence, documentation</h2>
+<ul class="check">
+  <li>Every class starts with a one-line comment that says why it exists; names follow Java conventions.</li>
+  <li>Handout check PASS, 10/10 tests PASS; save the test output in <code>docs/</code> as milestone evidence.</li>
+  <li>README with problem, setup, how to run, current status and pending work.</li>
+  <li><b>GitHub:</b> create the repository, add all 4 members, push the first commit. Then each member commits their own contribution task from their own account. Do not change commit dates or commit in another member's name.</li>
+  <li>All four members present; rehearse the demo two times.</li>
+</ul>
+
+<h2>Pending work (next milestones)</h2>
+<ul>
+  <li>Training on a thread pool: <code>ExecutorService</code>, <code>Callable</code>/<code>Future</code>, <code>synchronized</code> notebook (Member 2)</li>
+  <li>MySQL: games, moves, training runs and evaluations in 5 tables, with DAOs, <code>PreparedStatement</code> and transactions (Member 3)</li>
+  <li>Notebook saved to a file; win-rate reports with CSV export; admin menu (Members 2, 4)</li>
+  <li>Grow to 30+ class files, following the full design in <code>prd.md</code></li>
+</ul>
+
+<div class="warn"><b>Rule 5 (AI usage):</b> we used an AI assistant to help write this code. Each member must understand every line of their classes, do their own contribution task alone, and commit it from their own account. Fill in this table honestly.</div>
+<h2>How we used AI tools</h2>
+<p>We used an AI assistant for: ______________________________________________________________</p>
+<table>
+<tr><th>Member</th><th>Own work (what, where, commit link)</th></tr>
+<tr><td>1</td><td>&nbsp;</td></tr><tr><td>2</td><td>&nbsp;</td></tr><tr><td>3</td><td>&nbsp;</td></tr><tr><td>4</td><td>&nbsp;</td></tr>
+</table>
+</div>
+</body></html>
