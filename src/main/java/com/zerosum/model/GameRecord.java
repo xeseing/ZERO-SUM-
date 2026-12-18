@@ -1,23 +1,20 @@
 package com.zerosum.model;
 
-// One finished game as a plain object, so the file store, the reports and the tests share one shape.
 public class GameRecord {
-
     public static final String P1_WIN = "P1_WIN";
     public static final String P2_WIN = "P2_WIN";
     public static final String DRAW = "DRAW";
 
-    // Field separator in data/games.txt. Main replaces ';' in names, so it never appears inside a field.
     private static final String SEPARATOR = ";";
     private static final int FIELD_COUNT = 6;
 
     private final String player1;
     private final String player2;
-    // Name of the winner, or null for a draw.
+
     private final String winner;
     private final String result;
     private final int totalMoves;
-    // Text from LocalDateTime, or null if unknown.
+
     private final String playedAt;
 
     public GameRecord(String player1, String player2, String winner,
@@ -54,15 +51,12 @@ public class GameRecord {
         return playedAt;
     }
 
-    // player1;player2;winner;result;totalMoves;playedAt. A null field is written as empty (names are never empty).
     public String toLine() {
         return String.join(SEPARATOR, player1, player2, emptyIfNull(winner), result,
                 String.valueOf(totalMoves), emptyIfNull(playedAt));
     }
 
-    // The reverse of toLine(). Throws IllegalArgumentException so the file store can skip a corrupt line.
     public static GameRecord fromLine(String line) {
-        // -1 keeps empty fields at the end (a draw with no date ends with ";;").
         String[] parts = line.split(SEPARATOR, -1);
         if (parts.length != FIELD_COUNT) {
             throw new IllegalArgumentException("Expected " + FIELD_COUNT + " fields separated by ';' but found "

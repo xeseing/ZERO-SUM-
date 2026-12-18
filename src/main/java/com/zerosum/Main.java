@@ -21,9 +21,7 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
-// Entry point: builds every object once, then runs the text menu. Each menu choice is one short private method.
 public class Main {
-
     private static final int TEST_GAMES = 200;
     private static final int MIN_PRACTICE_GAMES = 1000;
     private static final int MAX_PRACTICE_GAMES = 200000;
@@ -56,7 +54,6 @@ public class Main {
         try {
             app.runMenu();
         } catch (IllegalStateException e) {
-            // End of input is a normal way to leave; any other IllegalStateException is a real bug, so let it surface.
             if (!ConsoleIO.INPUT_CLOSED.equals(e.getMessage())) {
                 throw e;
             }
@@ -89,7 +86,7 @@ public class Main {
                     checkDatabase();
                     break;
                 default:
-                    // 0 = Exit (readInt allows nothing else).
+
                     return;
             }
         }
@@ -107,12 +104,10 @@ public class Main {
         io.println("0 Exit");
     }
 
-    // ';' separates the fields in data/games.txt, so a name must not contain it: we replace it with ','.
     private String readName(String prompt) {
         return io.readNonEmpty(prompt).replace(';', ',');
     }
 
-    // Exploration off, and learn() is never called, so playing people does not change the notebook.
     private Player newPlayingLearningBot() {
         LearningBot bot = new LearningBot("LearningBot", table);
         bot.setEpsilon(0.0);
@@ -148,13 +143,12 @@ public class Main {
         } else {
             io.println(winnerName + " wins!");
         }
-        // withNano(0) drops the fractions of a second, so the history stays readable.
+
         String playedAt = LocalDateTime.now().withNano(0).toString();
         saveGame(new GameRecord(first.getName(), second.getName(), winnerName,
                 resultCode(winner), session.getMoveCount(), playedAt));
     }
 
-    // null means a draw.
     private static String winnerName(Disc winner, Player first, Player second) {
         if (winner == Disc.X) {
             return first.getName();
@@ -175,7 +169,6 @@ public class Main {
         return GameRecord.DRAW;
     }
 
-    // A file problem must not end the program: show it and go back to the menu.
     private void saveGame(GameRecord game) {
         try {
             store.save(game);
@@ -183,7 +176,7 @@ public class Main {
         } catch (IOException e) {
             io.println("Could not save: " + e.getMessage());
         }
-        // Separate try: the file copy is kept even if MySQL is down.
+
         try {
             dao.save(game);
             io.println("Saved to MySQL");
@@ -212,7 +205,7 @@ public class Main {
             io.println("Could not read " + store.getPath() + ": " + e.getMessage());
             return;
         }
-        // Reported before the empty check, so a file with only corrupt lines is not silently "empty".
+
         if (store.getSkippedLines() > 0) {
             io.println("Skipped " + store.getSkippedLines() + " corrupt line(s) in " + store.getPath() + ".");
         }
@@ -230,7 +223,6 @@ public class Main {
         reports.leaderboard(games).forEach(io::println);
     }
 
-    // Phase 1 only proves JDBC works; a missing MySQL or config file is reported, never a crash.
     private void checkDatabase() {
         try {
             io.println(db.describe());

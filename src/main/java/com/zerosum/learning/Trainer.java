@@ -7,9 +7,7 @@ import com.zerosum.player.LearningBot;
 import com.zerosum.player.Player;
 import com.zerosum.player.RandomBot;
 
-// Phase 1: one thread. Planned: a thread pool (ExecutorService) for parallel self-play.
 public class Trainer {
-
     private static final double PRACTICE_EPSILON = 0.2;
 
     private final QTable table;
@@ -18,8 +16,6 @@ public class Trainer {
         this.table = table;
     }
 
-    // Plays practice games against RandomBot and learns after each one. Returns how many games were played.
-    // Alternates who moves first so the bot learns both sides.
     public int practice(int games) {
         if (games < 1) {
             throw new IllegalArgumentException("games must be at least 1");
@@ -31,7 +27,6 @@ public class Trainer {
         return games;
     }
 
-    // Win rate 0..1 with exploration and learning off, alternating who moves first.
     public double evaluate(int games) {
         if (games < 1) {
             throw new IllegalArgumentException("games must be at least 1");
@@ -54,7 +49,6 @@ public class Trainer {
         return bot;
     }
 
-    // One game against a fresh RandomBot. Returns the result from the bot's side: +1 win, -1 loss, 0 draw.
     private double playGame(LearningBot bot, boolean botFirst) {
         Player opponent = new RandomBot("RandomBot");
         Board board = new Board(Board.DEFAULT_ROWS, Board.DEFAULT_COLS, Board.DEFAULT_WIN_LENGTH);

@@ -10,13 +10,11 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-// Phase 1: only checks the connection. Planned: save games in MySQL through a DAO.
 public class DBConnection {
-
     public static final String DEFAULT_CONFIG = "config/db-config.txt";
 
     private static final String[] REQUIRED_KEYS = {"url", "user", "password"};
-    // SQL state for "unable to connect", so callers can show a standard code.
+
     private static final String CANNOT_CONNECT = "08001";
 
     private final String configPath;
@@ -25,7 +23,6 @@ public class DBConnection {
         this.configPath = configPath;
     }
 
-    // Opens one connection, reads the server and driver names from its metadata, and closes it again.
     public String describe() throws SQLException {
         try (Connection c = open()) {
             DatabaseMetaData meta = c.getMetaData();
@@ -34,14 +31,12 @@ public class DBConnection {
         }
     }
 
-    // A new connection from the settings in the config file. The caller closes it.
     Connection open() throws SQLException {
         Map<String, String> settings = readAndCheck();
         return DriverManager.getConnection(
                 settings.get("url"), settings.get("user"), settings.get("password"));
     }
 
-    // Read on every check, so the user can fix the file and retry without restarting.
     private Map<String, String> readAndCheck() throws SQLException {
         Map<String, String> values;
         try {
@@ -57,7 +52,6 @@ public class DBConnection {
         return values;
     }
 
-    // key=value lines; blank lines and # comments are skipped. Limit 2 keeps any '=' inside the password.
     private Map<String, String> readConfig() throws IOException {
         Map<String, String> values = new HashMap<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(configPath))) {

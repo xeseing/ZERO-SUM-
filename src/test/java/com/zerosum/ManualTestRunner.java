@@ -17,11 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-// Runs the prototype's checks without JUnit: one PASS/FAIL line per test, exit code 1 if any test fails.
 public class ManualTestRunner {
-
     private static final double TOLERANCE = 1e-9;
-    // Fixed name, emptied at the start of every run (deleting it would need a class the handout does not name).
+
     private static final String T09_PATH = "data/t09-games.txt";
 
     private static int passed = 0;
@@ -45,7 +43,6 @@ public class ManualTestRunner {
         }
     }
 
-    // Each test gets its own try/catch, so one crash cannot hide the other results.
     private static void run(String name, Callable<Boolean> test) {
         try {
             if (test.call()) {
@@ -71,7 +68,6 @@ public class ManualTestRunner {
         }
     }
 
-    // The exception message, or null if the drop was (wrongly) accepted.
     private static String invalidMessage(Board board, int column) {
         try {
             board.drop(column, Disc.X);
@@ -96,11 +92,11 @@ public class ManualTestRunner {
     private static boolean t02() throws InvalidMoveException {
         Board flat = newBoard();
         dropAll(flat, Disc.X, 1, 2, 3, 4);
-        // "/" diagonal: O discs lift X one row higher in each column to the right.
+
         Board up = newBoard();
         dropAll(up, Disc.O, 2, 3, 3, 4, 4, 4);
         dropAll(up, Disc.X, 1, 2, 3, 4);
-        // "\" diagonal: the mirror image.
+
         Board down = newBoard();
         dropAll(down, Disc.O, 1, 1, 1, 2, 2, 3);
         dropAll(down, Disc.X, 4, 3, 2, 1);
@@ -109,7 +105,6 @@ public class ManualTestRunner {
                 && down.hasWon(Disc.X) && !down.hasWon(Disc.O);
     }
 
-    // Column shifts 0,0,1,1,0 plus alternating colours per column give no four in a row in any direction.
     private static boolean t03() throws InvalidMoveException {
         int[] shift = {0, 0, 1, 1, 0};
         Board board = newBoard();
@@ -148,12 +143,11 @@ public class ManualTestRunner {
         swapped.drop(2, Disc.X);
         swapped.drop(2, Disc.O);
         swapped.drop(3, Disc.X);
-        // The second check makes sure the key really depends on who moves.
+
         return board.keyFor(Disc.X).equals(swapped.keyFor(Disc.O))
                 && !board.keyFor(Disc.X).equals(board.keyFor(Disc.O));
     }
 
-    // One win after 2 moves: last move target 1 -> Q = 0.1 * 1 = 0.1; first move target 0.9 -> Q = 0.1 * 0.9 = 0.09.
     private static boolean t07() throws InvalidMoveException {
         QTable table = new QTable(5);
         LearningBot bot = new LearningBot("T07", table);
@@ -166,7 +160,7 @@ public class ManualTestRunner {
         String lastKey = board.keyFor(Disc.X);
         int lastColumn = bot.chooseMove(board, Disc.X);
         bot.learn(1.0);
-        // History was cleared, so a second learn() must change nothing.
+
         bot.learn(1.0);
         return table.size() == 2
                 && close(table.scoresFor(lastKey)[lastColumn - 1], 0.1)
@@ -188,7 +182,7 @@ public class ManualTestRunner {
         summary.add("DRAW: 1");
         summary.add("P1_WIN: 4");
         summary.add("P2_WIN: 2");
-        // Frank before Dave: same rate, more wins. Bob before Erin: same rate and wins, name order.
+
         List<String> board = new ArrayList<>();
         board.add("Frank: games 2, wins 2, win rate 100.0%");
         board.add("Dave: games 1, wins 1, win rate 100.0%");
@@ -202,7 +196,6 @@ public class ManualTestRunner {
     }
 
     private static boolean t09() throws IOException {
-        // FileWriter without append empties the file, so every run starts from zero games.
         try (FileWriter writer = new FileWriter(T09_PATH)) {
             writer.write("");
         }
@@ -240,7 +233,6 @@ public class ManualTestRunner {
                 && sameText(a.getPlayedAt(), b.getPlayedAt());
     }
 
-    // equals() that also accepts two nulls (a draw has no winner).
     private static boolean sameText(String a, String b) {
         return a == null ? b == null : a.equals(b);
     }
